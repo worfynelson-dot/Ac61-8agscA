@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CheckerInfo — by Roveytoolsy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#050a0e; --bg2:#0a1520; --panel:#0d1f2d;
+      --accent:#00ffe7; --accent2:#ff6b35; --accent3:#7fff00;
+      --warn:#ffcc00; --text:#c8f0ff; --dim:#4a7f9a;
+      --red:#ff3860; --glow:0 0 16px #00ffe788;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,231,.015) 2px,rgba(0,255,231,.015) 4px);pointer-events:none;z-index:9999;}
+    body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,231,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,231,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+    /* LANG TOGGLE */
+    .lang-toggle{position:fixed;top:16px;right:20px;z-index:10001;display:flex;border:1px solid var(--accent);overflow:hidden;box-shadow:var(--glow);}
+    .lang-btn{background:transparent;border:none;color:var(--dim);padding:8px 18px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+    .lang-btn.active{background:var(--accent);color:#000;}
+    .lang-btn:not(.active):hover{background:#00ffe722;color:var(--accent);}
+    .lang-divider{width:1px;background:var(--accent);opacity:.4;}
+
+    /* WARNING */
+    #warning-modal{position:fixed;inset:0;background:rgba(5,10,14,.97);display:flex;align-items:center;justify-content:center;z-index:10000;animation:fadeIn .4s ease;}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .warn-box{border:2px solid var(--warn);background:#0d1a00;padding:40px 50px;max-width:520px;width:90%;text-align:center;box-shadow:0 0 40px #ffcc0055,inset 0 0 30px #ffcc0011;animation:pulseWarn 2s infinite;}
+    @keyframes pulseWarn{0%,100%{box-shadow:0 0 40px #ffcc0055,inset 0 0 30px #ffcc0011}50%{box-shadow:0 0 70px #ffcc0099,inset 0 0 50px #ffcc0022}}
+    .warn-icon{font-size:72px;display:block;margin-bottom:16px;animation:bounce 1s infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .warn-title{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;color:var(--warn);letter-spacing:4px;margin-bottom:12px;text-transform:uppercase;}
+    .warn-text{font-size:13px;color:#c8f0ff99;line-height:1.8;margin-bottom:28px;}
+    .warn-text b{color:var(--warn);}
+    .warn-btn{background:var(--warn);color:#000;border:none;padding:14px 40px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;cursor:pointer;text-transform:uppercase;transition:all .2s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+    .warn-btn:hover{background:#fff;transform:scale(1.05);box-shadow:0 0 20px var(--warn);}
+    .warn-credit{margin-top:18px;font-size:11px;color:var(--dim);letter-spacing:2px;}
+
+    /* HEADER */
+    header{position:relative;z-index:10;text-align:center;padding:50px 20px 30px;border-bottom:1px solid #00ffe722;}
+    .logo-badge{display:inline-block;background:#00ffe711;border:1px solid var(--accent);padding:4px 14px;font-size:11px;letter-spacing:4px;color:var(--accent);margin-bottom:16px;text-transform:uppercase;}
+    .main-title{font-family:'Orbitron',sans-serif;font-size:clamp(32px,7vw,64px);font-weight:900;background:linear-gradient(135deg,#00ffe7,#7fff00,#00ffe7);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:6px;animation:shimmer 3s linear infinite;}
+    @keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+    .sub-title{font-family:'Rajdhani',sans-serif;font-size:14px;color:var(--dim);letter-spacing:6px;margin-top:8px;text-transform:uppercase;}
+    .credit-tag{margin-top:10px;font-size:11px;color:var(--accent2);letter-spacing:3px;}
+
+    /* CONTAINER */
+    .container{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:40px 20px 80px;}
+
+    /* SCAN */
+    .scan-area{text-align:center;margin-bottom:48px;}
+    .scan-btn{background:transparent;border:2px solid var(--accent);color:var(--accent);padding:18px 60px;font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;letter-spacing:5px;cursor:pointer;text-transform:uppercase;position:relative;overflow:hidden;transition:all .3s;clip-path:polygon(14px 0%,100% 0%,calc(100% - 14px) 100%,0% 100%);}
+    .scan-btn::before{content:'';position:absolute;inset:0;background:var(--accent);transform:translateX(-100%);transition:transform .3s;}
+    .scan-btn:hover::before{transform:translateX(0);}
+    .scan-btn:hover{color:#000;box-shadow:var(--glow);}
+    .scan-btn span{position:relative;z-index:1;}
+    .scan-btn.loading{pointer-events:none;opacity:.7;}
+
+    /* PROGRESS */
+    #progress-wrap{display:none;margin:20px auto 0;max-width:400px;}
+    #progress-wrap.show{display:block;}
+    .progress-label{font-size:11px;color:var(--dim);letter-spacing:3px;margin-bottom:8px;text-align:left;}
+    .progress-bar{height:4px;background:#0d1f2d;border:1px solid #00ffe733;overflow:hidden;}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));width:0%;transition:width .3s;box-shadow:0 0 10px var(--accent);}
+
+    /* GRID */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;}
+
+    /* PANEL */
+    .panel{background:var(--panel);border:1px solid #00ffe722;padding:24px;position:relative;overflow:hidden;animation:fadeUp .5s ease both;transition:border-color .3s,box-shadow .3s;}
+    .panel:hover{border-color:var(--accent);box-shadow:var(--glow);}
+    .panel::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
+    .panel.accent2::before{background:var(--accent2);box-shadow:0 0 10px var(--accent2);}
+    .panel.accent3::before{background:var(--accent3);box-shadow:0 0 10px var(--accent3);}
+    .panel.warn::before{background:var(--warn);box-shadow:0 0 10px var(--warn);}
+    .panel.red::before{background:var(--red);box-shadow:0 0 10px var(--red);}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+    .panel-title{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+    .panel.accent2 .panel-title{color:var(--accent2);}
+    .panel.accent3 .panel-title{color:var(--accent3);}
+    .panel.warn .panel-title{color:var(--warn);}
+    .panel.red .panel-title{color:var(--red);}
+    .panel-title::after{content:'';flex:1;height:1px;background:currentColor;opacity:.3;}
+
+    /* INFO ROW */
+    .info-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #00ffe70a;gap:12px;}
+    .info-row:last-child{border-bottom:none;}
+    .info-key{font-size:11px;color:var(--dim);letter-spacing:1px;flex-shrink:0;padding-top:1px;}
+    .info-val{font-size:13px;color:var(--text);text-align:right;word-break:break-all;font-family:'Share Tech Mono',monospace;}
+    .info-val.warn{color:var(--warn);}
+    .info-val.danger{color:var(--red);}
+    .info-val.safe{color:var(--accent3);}
+
+    /* BIG IP */
+    .big-ip-panel{grid-column:1/-1;text-align:center;padding:40px;}
+    .big-ip-label{font-size:11px;letter-spacing:5px;color:var(--dim);margin-bottom:12px;text-transform:uppercase;}
+    .big-ip{font-family:'Orbitron',sans-serif;font-size:clamp(24px,5vw,48px);font-weight:900;color:var(--accent);text-shadow:0 0 30px var(--accent);letter-spacing:4px;word-break:break-all;}
+    .ip-type-badge{display:inline-block;margin-top:12px;padding:5px 16px;border:1px solid var(--accent);font-size:10px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;}
+
+    /* MAP PANEL */
+    .map-panel{background:repeating-linear-gradient(45deg,#0a1520,#0a1520 10px,#0d1f2d 10px,#0d1f2d 20px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;border:1px solid #00ffe722;}
+    .map-coords{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--accent);text-shadow:var(--glow);}
+    .map-label{font-size:11px;color:var(--dim);letter-spacing:3px;}
+
+    /* EMPTY */
+    #empty-state{text-align:center;padding:60px 20px;color:var(--dim);}
+    .empty-icon{font-size:64px;display:block;margin-bottom:16px;opacity:.5;}
+    .empty-text{font-size:13px;letter-spacing:3px;text-transform:uppercase;}
+
+    /* FOOTER */
+    footer{position:relative;z-index:10;text-align:center;padding:30px;border-top:1px solid #00ffe711;color:var(--dim);font-size:11px;letter-spacing:3px;}
+    footer span{color:var(--accent2);}
+
+    /* COPY */
+    .copy-btn{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:3px 10px;font-size:10px;letter-spacing:2px;cursor:pointer;font-family:'Share Tech Mono',monospace;margin-left:8px;transition:all .2s;}
+    .copy-btn:hover{background:var(--accent);color:#000;}
+
+    /* BATTERY */
+    .battery-wrap{display:flex;align-items:center;gap:8px;}
+    .battery-visual{display:flex;align-items:center;gap:2px;}
+    .battery-body{width:40px;height:14px;border:1px solid var(--dim);padding:2px;display:flex;}
+    .battery-fill{height:100%;background:var(--accent3);transition:width .5s;}
+    .battery-fill.low{background:var(--red);}
+    .battery-fill.mid{background:var(--warn);}
+    .battery-cap{width:4px;height:8px;background:var(--dim);}
+
+    /* STATUS */
+    .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;animation:blink 1.5s infinite;}
+    .status-dot.green{background:var(--accent3);box-shadow:0 0 6px var(--accent3);}
+    .status-dot.red{background:var(--red);box-shadow:0 0 6px var(--red);}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:30px;right:30px;background:var(--panel);border:1px solid var(--accent);padding:12px 20px;font-size:12px;letter-spacing:2px;color:var(--accent);z-index:99999;transform:translateX(200%);transition:transform .3s;box-shadow:var(--glow);}
+    #toast.show{transform:translateX(0);}
+
+    @media(max-width:600px){
+      .warn-box{padding:30px 20px;}
+      .big-ip{font-size:22px;}
+      .lang-toggle{top:10px;right:10px;}
+      .lang-btn{padding:6px 12px;font-size:10px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LANG TOGGLE -->
+<div class="lang-toggle">
+  <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+  <div class="lang-divider"></div>
+  <button class="lang-btn" id="btn-id" onclick="setLang('id')">ID</button>
+</div>
+
+<!-- WARNING MODAL -->
+<div id="warning-modal">
+  <div class="warn-box">
+    <span class="warn-icon">⚠️</span>
+    <div class="warn-title" id="warn-title">WARNING</div>
+    <div class="warn-text" id="warn-body"></div>
+    <button class="warn-btn" id="warn-btn" onclick="dismissWarning()">⚡ CONTINUE</button>
+    <div class="warn-credit">CheckerInfo — by Roveytoolsy</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-badge">🛰️ Roveytoolsy Tools</div>
+  <div class="main-title">CheckerInfo</div>
+  <div class="sub-title" id="header-sub"></div>
+  <div class="credit-tag">by Roveytoolsy</div>
+</header>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="scan-area">
+    <button class="scan-btn" id="scan-btn" onclick="startScan()">
+      <span id="scan-label"></span>
+    </button>
+    <div id="progress-wrap">
+      <div class="progress-label" id="progress-label"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="empty-state">
+    <span class="empty-icon">🛰️</span>
+    <div class="empty-text" id="empty-text"></div>
+  </div>
+
+  <div id="results" style="display:none;">
+    <div class="grid" id="grid-content"></div>
+  </div>
+</div>
+
+<footer>
+  CheckerInfo &nbsp;|&nbsp; <span>Roveytoolsy</span> &nbsp;|&nbsp; <span id="footer-note"></span>
+</footer>
+
+<script src="check.js"></script>
+</body>
+</html>
